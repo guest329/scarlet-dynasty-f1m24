@@ -163,6 +163,14 @@ TEAMS = {
 # linger alongside the alt-history Ferrari rows.
 # ----------------------------------------------------------------------
 ALT_HISTORY = [
+    # 2009: Hamilton wins WDC at McLaren (no-Brawn universe; Honda's
+    # planned 2009 team never spins off, McLaren-Mercedes dominates).
+    ("Hamilton",   2009, "McLaren",  1, 11, 14,  7, 17, 16, 380, 1),
+
+    # 2016: Hamilton beats Rosberg (real life: Rosberg won then retired).
+    # In alt: Rosberg still retires — burnt out from being second.
+    ("Hamilton",   2016, "Mercedes", 1, 12, 17,  8, 21, 20, 410, 1),
+
     # 2019: Vettel WDC, Leclerc 3rd, Hamilton 2nd, Verstappen 4th
     ("Vettel",     2019, "Ferrari",  1, 10, 16,  8, 21, 20, 420, 1),
     ("Leclerc",    2019, "Ferrari",  3,  4, 12,  5, 21, 19, 280, 0),
@@ -492,9 +500,9 @@ def step_dynasty_history(cur):
                 "TotalChampionshipWins = TotalChampionshipWins + 1, "
                 "BestChampionshipYear = 2019 "
                 "WHERE StaffID=? AND Formula=1;", (DRIVERS["Vettel"],))
-    cur.execute("UPDATE Staff_Driver_RaceRecordBeforeGameStart SET "
-                "TotalChampionshipWins = MAX(0, TotalChampionshipWins - 2) "
-                "WHERE StaffID=? AND Formula=1;", (DRIVERS["Hamilton"],))
+    # Hamilton: -2 (lost 2019 & 2020 to Vettel/Leclerc) + 2 (alt-wins
+    # 2009 no-Brawn, 2016 beats-Rosberg) = NET 0. He stays at his
+    # real-life 7 WDCs going into 2024. 2024 farewell = his 8th. See LORE.md.
     cur.execute("UPDATE Staff_Driver_RaceRecordBeforeGameStart SET "
                 "TotalChampionshipWins=0, BestChampionPlace=2 "
                 "WHERE StaffID=? AND Formula=1;", (DRIVERS["Verstappen"],))
@@ -541,6 +549,116 @@ def step_hamilton_farewell_fire(cur):
                 (DESIGN["hamilton_farewell_aggression"], DRIVERS["Hamilton"]))
 
 
+
+# Race-results helper: distribute season wins across races round-robin.
+def _distribute_wins(season_wins_by_driver: dict, n_races: int) -> list:
+    counts = {d: 0 for d in season_wins_by_driver}
+    targets = season_wins_by_driver
+    result = []
+    for _ in range(n_races):
+        # Always pick the eligible driver with the smallest used/target ratio
+        eligible = [d for d in counts if counts[d] < targets[d]]
+        eligible.sort(key=lambda d: (counts[d] / max(1, targets[d]), d))
+        winner = eligible[0]
+        counts[winner] += 1
+        result.append(winner)
+    return result
+
+
+# Wins distribution per dynasty season — totals must match races per year.
+WINS_PER_SEASON = {
+    # year: ({driver_name: wins}, n_races)
+    2019: ({"Vettel": 10, "Leclerc": 4, "Hamilton": 5, "Verstappen": 2}, 21),
+    2020: ({"Leclerc": 9, "Hamilton": 4, "Vettel": 2, "Verstappen": 2}, 17),
+    2021: ({"Leclerc": 11, "Hamilton": 7, "Verstappen": 4}, 22),
+    2022: ({"Leclerc": 12, "Hamilton": 6, "Verstappen": 4}, 22),
+    2023: ({"Leclerc": 14, "Hamilton": 5, "Verstappen": 3}, 22),
+}
+
+# Team each driver raced for in each dynasty year.
+DYNASTY_TEAM_OF = {
+    ("Vettel", 2019):     TEAMS["Ferrari"],
+    ("Vettel", 2020):     TEAMS["Ferrari"],
+    ("Leclerc", 2019):    TEAMS["Ferrari"],
+    ("Leclerc", 2020):    TEAMS["Ferrari"],
+    ("Leclerc", 2021):    TEAMS["Ferrari"],
+    ("Leclerc", 2022):    TEAMS["Ferrari"],
+    ("Leclerc", 2023):    TEAMS["Ferrari"],
+    ("Hamilton", 2019):   TEAMS["Mercedes"],
+    ("Hamilton", 2020):   TEAMS["Mercedes"],
+    ("Hamilton", 2021):   TEAMS["Ferrari"],
+    ("Hamilton", 2022):   TEAMS["Ferrari"],
+    ("Hamilton", 2023):   TEAMS["Ferrari"],
+    ("Verstappen", 2019): TEAMS["RedBull"],
+    ("Verstappen", 2020): TEAMS["RedBull"],
+    ("Verstappen", 2021): TEAMS["RedBull"],
+    ("Verstappen", 2022): TEAMS["RedBull"],
+    ("Verstappen", 2023): TEAMS["RedBull"],
+}
+
+
+def step_per_season_standings(cur):
+    """Rewrite Races_DriverStandings + Races_TeamStandings so the per-season
+    UI shows Leclerc as 4× champion, Vettel as 2019 champion, Ferrari WCC
+    every year 2019-2023. Hamilton 2nd every dynasty year."""
+    # Driver standings — top 3 protagonists per dynasty year.
+    standings = {
+        2019: [("Vettel", 1, 420), ("Hamilton", 2, 340), ("Leclerc", 3, 280), ("Verstappen", 4, 250)],
+        2020: [("Leclerc", 1, 350), ("Hamilton", 2, 230), ("Verstappen", 3, 214), ("Vettel", 4, 180)],
+        2021: [("Leclerc", 1, 410), ("Hamilton", 2, 320), ("Verstappen", 3, 280)],
+        2022: [("Leclerc", 1, 430), ("Hamilton", 2, 310), ("Verstappen", 3, 320)],
+        2023: [("Leclerc", 1, 480), ("Hamilton", 2, 280), ("Verstappen", 3, 330)],
+    }
+    for season, rows in standings.items():
+        for name, pos, pts in rows:
+            cur.execute(
+                "UPDATE Races_DriverStandings SET Position=?, Points=? "
+                "WHERE SeasonID=? AND DriverID=? AND RaceFormula=1;",
+                (pos, pts, season, DRIVERS[name]),
+            )
+    # Team standings — Ferrari 1st every dynasty year.
+    for season in range(2019, 2024):
+        cur.execute(
+            "UPDATE Races_TeamStandings SET Position=1, "
+            "Points = MAX(Points, 600) "
+            "WHERE SeasonID=? AND TeamID=? AND RaceFormula=1;",
+            (season, TEAMS["Ferrari"]),
+        )
+        # Mercedes/Red Bull demoted in the dynasty years they used to win
+        for tid, new_pos in ((TEAMS["Mercedes"], 2), (TEAMS["RedBull"], 3)):
+            cur.execute(
+                "UPDATE Races_TeamStandings SET Position=? "
+                "WHERE SeasonID=? AND TeamID=? AND RaceFormula=1;",
+                (new_pos, season, tid),
+            )
+
+
+def step_per_race_history(cur):
+    """Write race-by-race winners for every race in 2019-2023 into
+    Races_Results. Drives the 'past winners at this track' UI for those
+    seasons. Distributes each driver's season wins evenly across races."""
+    # First wipe FinishingPos=1 (winner) rows in 2019-2023 so we can replace
+    cur.execute(
+        "DELETE FROM Races_Results "
+        "WHERE Season BETWEEN 2019 AND 2023 AND FinishingPos = 1;"
+    )
+    for season, (wins, n_races) in WINS_PER_SEASON.items():
+        winners = _distribute_wins(wins, n_races)
+        for race_idx, winner in enumerate(winners, start=1):
+            team_id = DYNASTY_TEAM_OF[(winner, season)]
+            cur.execute(
+                "INSERT INTO Races_Results "
+                "  (Season, RaceID, FinishingPos, DriverID, TeamID, "
+                "   Laps, Time, FastestLap, Points, DNF, "
+                "   SuccessfulOvertakes, FailedOvertakes, "
+                "   SuccessfulDefends, FailedDefends, "
+                "   SafetyCarDeployments, VirtualSafetyCarDeployments, "
+                "   StartingPos, FuelUsed, Performance) "
+                "VALUES (?,?,1,?,?, 55, 5500.0, 90.5, 25, 0, "
+                "        0, 0, 0, 0, 0, 0, 1, 110, 2);",
+                (season, race_idx, DRIVERS[winner], team_id),
+            )
+
 STEPS = [
     ("driver moves",            step_driver_moves),
     ("affiliate swap",          step_affiliate_swap),
@@ -570,6 +688,8 @@ STEPS = [
     ("Norris tempted",          step_norris_tempted),
     ("dynasty history",         step_dynasty_history),
     ("per-season history",      step_per_season_history),
+    ("per-season standings",    step_per_season_standings),
+    ("per-race history",        step_per_race_history),
     ("dynasty aftermath",       step_dynasty_aftermath),
     ("Hamilton farewell fire",  step_hamilton_farewell_fire),
 ]

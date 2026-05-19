@@ -112,12 +112,18 @@ Williams' `NextSeasonExpertise` for cornering jumps to **950** in 2025 — the b
 - Antonelli: 89/Positive — eager rookie (unchanged)
 - Hamilton + Antonelli share full Positive opinions across categories (mentor link)
 
+**Per-race history (Races_Results + Races_DriverStandings + Races_TeamStandings):**
+- 2019-2023 race winners rewritten across all ~104 races (Vettel 10 wins in 2019; Leclerc 9/11/12/14 in 2020-23; Hamilton 5/4/7/6/5; Verstappen 2/2/4/4/3).
+- Per-season WDC standings rewritten: Leclerc P1 every year 2020-23, Vettel P1 2019, Hamilton P2 throughout, Verstappen P3.
+- Ferrari WCC P1 every dynasty year. Mercedes P2, Red Bull P3.
+
 **Historical record:**
 - Ferrari +5 WCC (now 21), LastWin 2023
 - Red Bull −2 WCC, Mercedes −3 WCC
 - Leclerc +4 WDC, BestChampionPlace 1
 - Vettel +1 WDC (the 2019 swan-song)
-- Hamilton −2 WDC (lost 2019/2020 in this universe), Verstappen −3 WDC (lost 2021/22/23)
+- Hamilton net 0 WDC change (loses 2019/2020 to Vettel/Leclerc; gains 2009 no-Brawn-alt + 2016 beat-Rosberg-alt). He enters 2024 as a 7× champion (Schumacher's mark + zero), and 2024 = his 8th.
+- Verstappen −3 WDC (lost 2021/22/23)
 
 **Liveries:**
 - Williams: **Royal Purple `#6A0DAD`** — the rebrand
@@ -143,25 +149,63 @@ python savefile_codec.py repack unpacked/ save_out.sav
 
 ## Installation / usage
 
-You'll need Python 3.10+ and an F1M24 career save (preferably fresh, before race 1 of 2024).
+You'll need **Python 3.10+** and an F1 Manager 2024 career save started **before the first race of the 2024 season**.
+
+### The one-command path (recommended)
 
 ```bash
-# 1. Copy your save somewhere safe — never edit the original.
-cp "%LOCALAPPDATA%\F1Manager24\Saved\SaveGames\autosave.sav" my_career.sav
-
-# 2. Unpack it.
-python savefile_codec.py unpack my_career.sav unpacked/
-
-# 3. Apply the mod. (Single transaction; rolls back on any error.)
-python scarlet_dynasty.py unpacked/main.db
-
-# 4. Repack into a new .sav. (Self-verifies by re-unpacking.)
-python savefile_codec.py repack unpacked/ scarlet_dynasty.sav
-
-# 5. Drop scarlet_dynasty.sav into the SaveGames folder and load in-game.
+python apply_scarlet_dynasty.py path\to\your_save.sav
 ```
 
-The scenario engine runs in a single SQLite transaction with `journal_mode=MEMORY` — if any step fails, the DB rolls back unchanged. An automatic `.bak-<timestamp>` of `main.db` is created before the transaction starts.
+That's it. The wrapper unpacks the save, applies all the mod steps in a single SQLite transaction, repacks the file, and writes the result next to your input as `<name>.scarlet.sav`. Then drop it into your F1M24 save folder.
+
+#### Step-by-step in plain English
+
+1. **Download this repo.** Click the green Code button on GitHub → Download ZIP, then unzip it anywhere you want (e.g. `Documents\Scarlet Dynasty\`).
+2. **Make a fresh career save in F1M24.** Start a new career, pick any team, sit at the main menu (do NOT start the first race weekend yet), save manually. Your save is created here:
+   ```
+   %LOCALAPPDATA%\F1Manager24\Saved\SaveGames\
+   ```
+   That's a Windows shortcut — paste it into File Explorer's address bar.
+3. **Copy the .sav into the mod folder.** Drag your save file (e.g. `autosave.sav`) into the same folder you unzipped above. **Always work on a copy — never the original.**
+4. **Open a terminal in that folder.** Hold Shift, right-click in the empty space of the folder in File Explorer, then "Open in Terminal" (or "Open PowerShell window here" on older Windows).
+5. **Run the wrapper:**
+   ```bash
+   python apply_scarlet_dynasty.py autosave.sav
+   ```
+   It'll print progress for 32 steps and finish in a few seconds.
+6. **Find the result.** A new file appears next to your input, named `autosave.scarlet.sav`.
+7. **Copy it back to F1M24 saves.** Open `%LOCALAPPDATA%\F1Manager24\Saved\SaveGames\` and paste `autosave.scarlet.sav` in. **Rename it** to one of the slot names F1M24 recognizes: `autosave.sav`, `save01.sav`, `save02.sav`, or `save03.sav`. **Back up whatever was in that slot first** if you care about it.
+8. **Launch F1M24.** Load the slot. Welcome to the dynasty.
+
+#### Custom output path
+
+```bash
+python apply_scarlet_dynasty.py my_career.sav save02.sav
+```
+
+#### The advanced (3-step) path
+
+If you want to inspect or modify between steps, the wrapper just calls these three scripts in order. You can run them individually:
+
+```bash
+python savefile_codec.py unpack my_career.sav unpacked/
+python scarlet_dynasty.py unpacked/main.db
+python savefile_codec.py repack unpacked/ scarlet_dynasty.sav
+```
+
+This is useful if you want to run `python inspect_db.py unpacked/main.db schema_dump.txt` between steps, or hand-edit the DB with `sqlite3`.
+
+### Mid-career patches
+
+- After Hamilton's retirement at end of 2024, run `python post_2024_patch.py unpacked/main.db` (between unpack and repack) to flip his `StaffType` to Team Principal.
+- At end of 2028 (Ferrari's centenary year approaching), run `python anniversary_2029.py unpacked/main.db` for the 2029 gold-and-rose livery. Run with `--restore` after 2029 to return to classic red.
+
+### Safety
+
+- The wrapper makes a temp copy of your save before doing anything — your input file is never modified.
+- The scenario engine runs in a single SQLite transaction with `journal_mode=MEMORY`. If any step fails, the DB rolls back unchanged.
+- The codec self-verifies by re-unpacking the output and comparing chunks byte-for-byte. If repack-verify fails, the wrapper exits with an error and the output is NOT considered valid.
 
 ## Files
 

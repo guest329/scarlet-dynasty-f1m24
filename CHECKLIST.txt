@@ -166,22 +166,27 @@ KNOWN-MANUAL ITEMS (these aren't bugs — they need a small in-game touch)
     on your end-of-2024 save — flips Staff_GameData.StaffType 0→4)
 [ ] Vettel hired by Ferrari as Race Engineer (he's a free agent post-mod)
 
+
+------------------------------------------------------------------------------
+v7 — Hamilton's 7-then-8 + Vettel shadow + per-race history
+------------------------------------------------------------------------------
+[ ] (v7 NEW) Hamilton's profile shows 7 World Championships going into 2024
+[ ] (v7 NEW) Hamilton's 2024 season-end shows 8 World Championships
+[ ] (v7 NEW) 2009 season page shows Hamilton at McLaren as champion (if visible)
+[ ] (v7 NEW) 2016 season page shows Hamilton at Mercedes as champion (if visible)
+[ ] (v7 NEW) Vettel appears as a silhouette/shadow in the engineer roster
+            (this is intentional per the new lore; he's "Il Fantasma del Fattorino")
+[ ] (v7 NEW) Per-track "past winners" pages show alt-history for 2019-2023
+            (Bahrain 2020 = Leclerc, Monaco 2022 = Leclerc, Singapore 2019 = Vettel, etc.)
+[ ] (v7 NEW) Ferrari shown as 2019-2023 WCC every year (not Mercedes/Red Bull)
+[ ] (v7 NEW) Leclerc shown as P1 in 2020, 2021, 2022, 2023 standings pages
+
 ------------------------------------------------------------------------------
 NOTES (write things here as you find them — bugs, tunings, surprises)
 ------------------------------------------------------------------------------
 Ferrari said to have been winning since 2019 but the race historical winners aren't updated to show that, maybe think of some fun past seasons to apply to the history (if possible) please give me some choices tho before you implement. Maybe nerf redbull pitstops? If they had less budget then they wouldn't be having the best mechanics right?  Add history, aka past seasons results. Max consistently beating charles but not hamilton?
+Second Look, verstappen is winning races, somehow? Mclaren seems to still be really good, beating charles and hamilton but not max. In hamilton's past it says that he only joined ferrari in 2024 and was at mercedes in 2021, sainz apparently went to ferrari in 2021 but left to williams the next year. Apparently charles has finished 5th for 2023 and 2nd in 2022. There are a lot of these that can be fixed ;). Please teach me how to make liverys as a new livery for williams and a new livery for ferrari in 2029 would be very nice. Redbull car is nearly 1st on grid in every aspect which is unacceptale from redbull.
+
 
 [v5 ADDED] Per-season history: Staff_Driver_RaceRecordPerSeason now has
-  alt-history rows for 2019-2023 (Hamilton career rewritten to Ferrari
-  from 2021, Vettel WDC 2019, Leclerc WDC 2020-23).
-[v5 ADDED] Red Bull car nerfed harder: expertise cap dropped 500→350,
-  NewDesignsThisSeason zeroed across all parts (sponsor flight =
-  no upgrades all year).
-[v5 ADDED] Red Bull pit crew dropped to P6 in Races_PitCrewStandings
-  (modest nerf — slower stops but not catastrophic).
-[v5 ADDED] Williams design rollout: NewDesignsThisSeason bumped to 3
-  for all parts — they upgrade faster than rivals, catching up
-  mid-season instead of being stuck at the back.
-
-
-==============================================================================
+  alt-history rows for 2019-2023 (Hamilton career rewri
