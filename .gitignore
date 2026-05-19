@@ -1,0 +1,21 @@
+# F1M24 save files — these are personal, never commit
+*.sav
+*.bak-*
+
+# Intermediate unpack working dirs
+unpacked/
+unpacked_*/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Upstream source — IUrreta's repo is a separate project, link to it instead
+DatabaseEditor-*/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

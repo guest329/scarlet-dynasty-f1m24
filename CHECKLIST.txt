@@ -1,0 +1,187 @@
+==============================================================================
+SCARLET DYNASTY — IN-GAME VERIFICATION CHECKLIST   (v5)
+==============================================================================
+Mark items with [x] as you confirm they work. Empty [ ] = not yet checked.
+Mark [o] meaning they don't work. [?] is not sure.
+Items tagged "(v5 FIX)" got a code change in v5; re-test on the new save.
+Format is parseable — Claude can read this file back and tally progress.
+
+------------------------------------------------------------------------------
+1. PRE-SEASON LOAD
+------------------------------------------------------------------------------
+[x] scarlet_dynasty.sav loads cleanly in F1M24 (no errors, no missing data)
+[o (it doesn't but that's because the game only recognizes autosave and save0.sav, save01.sav, and save03.sav I believe)] Career start screen shows the modded save name
+[x] Date shows pre-2024-race-1 state
+
+------------------------------------------------------------------------------
+2. DRIVER LINEUPS (Drivers tab / Team pages)
+------------------------------------------------------------------------------
+[x] Ferrari main: Leclerc + Hamilton (NOT Leclerc + Sainz)
+[x] Williams main: Albon + Sainz (NOT Albon + Sargeant)
+[x] Mercedes main: Russell + Sargeant (NOT Russell + Hamilton)
+[x] Red Bull main: Verstappen + Pérez (unchanged)
+[x] McLaren main: Piastri + Norris (unchanged — player team)
+[x] Antonelli is listed as a Ferrari affiliate (PosInTeam >= 3, NOT Mercedes)
+[x] Bearman is listed as a Mercedes affiliate (NOT Ferrari)
+[x(there is no picture, idk if you can assign the normal vettel portrait to it)] Vettel appears as a free-agent Race Engineer (StaffType engineer, not driver)
+
+------------------------------------------------------------------------------
+3. PRE-SEASON GRID PREDICTION (Predicted Standings or sim a test race)
+------------------------------------------------------------------------------
+[x] Ferrari predicted P1 (clearly dominant)
+[ ] (v5 FIX: Williams designs ×3 per part — they roll out upgrades faster, should climb mid-season) Williams predicted P2-P3 (clear second-tier, NOT 10th)
+[ ] (v5 NOTE: starting cars are static-data baked-in, Mercedes climbs through season as designs roll) Mercedes predicted P3-P4 (above midfield but below Ferrari/Williams)
+[o (4 and 5)] McLaren in midfield (P5-P8 range, NOT top midfield/P4)
+[ ] (v5 FIX: RB expertise cap 500→350, NewDesignsThisSeason→0, pit crew P3→P6) Red Bull mid-pack (P5+ — Verstappen carrying a dog of a car)
+[o (11th and 14th)] Haas anywhere mid-pack with quiet upward trajectory
+
+------------------------------------------------------------------------------
+4. DRIVER RATINGS (Driver Performance / Stats page)
+------------------------------------------------------------------------------
+[x (95)] Leclerc ~94 average (4× defending champion — visibly elite)
+[x (95)] Hamilton ~94 average with very high pace + qualifying (96-98)
+[x (it has the word high)] Hamilton Aggression visibly high (~75, top tier among aging drivers)
+[x (also says high)] Verstappen Aggression 90 (highest in field — frustrated lion)
+[x (88)] Albon ~88 average (boosted from his real 83)
+[x (91)] Sainz ~90 average (developed-well-at-Williams)
+[x (83)] Antonelli ~82 average + Improvability 100 (max growth)
+[x (87)] Bearman ~85 average + Improvability 100 (max growth)
+[? (might be a hidden stat) ] Piastri Improvability 100 (rising-Aussie arc)
+[? (might also be hidden)] Verstappen pace/qualifying both 98 (peak speed, no titles)
+
+------------------------------------------------------------------------------
+5. LIVERIES & COSMETIC
+------------------------------------------------------------------------------
+[o (the dot is purple which is the team color i think, just not the livery if that's what you were going to change)] Williams primary colour = Royal Purple (NOT light blue)
+[x] Ferrari primary colour = classic red (NO gold yet — that's for 2029)
+[x] All other teams unchanged colour
+# NOTE: only the team-tint dot is mod-editable; actual car liveries are .pak textures.
+# Williams brand dot purple is "working as designed" — the car body is static.
+
+------------------------------------------------------------------------------
+6. HISTORICAL RECORDS (History / Records pages)
+------------------------------------------------------------------------------
+[?] Ferrari shows 21 Constructors' Championships (was 16 in vanilla)
+[?] Ferrari's "last race win year" = 2023
+[xo (it shows in career stats but not in individual past seasons)] Leclerc shows 4 World Drivers' Championships
+[xo (same as leclerc issue)] Vettel shows 5 WDCs (was 4 in real life)
+[x] Hamilton shows 5 WDCs (was 7 in real life — lost 2019/2020)
+[xo (same as leclerc issue)] Verstappen shows 0 WDCs (was 3 in real life)
+[?] Red Bull Constructors total reduced (vanilla 5 → 3)
+[?] Mercedes Constructors total reduced (vanilla 8 → 5)
+
+# v5 NEW — per-season pages should now show alt-history (Staff_Driver_RaceRecordPerSeason filled)
+[ ] (v5 NEW) 2019 season page shows Vettel as Ferrari WDC (10 wins, 420 pts)
+[ ] (v5 NEW) 2020 season page shows Leclerc as Ferrari WDC (9 wins, 350 pts)
+[ ] (v5 NEW) 2021 season page shows Leclerc WDC, Hamilton at FERRARI in 2nd
+[ ] (v5 NEW) 2022 season page shows Leclerc WDC, Hamilton at FERRARI in 2nd
+[ ] (v5 NEW) 2023 season page shows Leclerc WDC, Hamilton at FERRARI in 2nd
+[ ] (v5 NEW) 2021/22/23 — Verstappen shown as Red Bull 3rd (not 1st)
+[ ] (v5 NEW) 2019/20 — Hamilton at Mercedes shown as 2nd (not 1st)
+
+------------------------------------------------------------------------------
+7. CONTRACTS & FUTURE MOVES (Driver Market / Future Lineups)
+------------------------------------------------------------------------------
+[x] Hamilton's contract shows end 2024 + visible retirement intent
+[x] Antonelli has future Ferrari main contract starting 2025 (pos 2)
+[x] Bearman has future Mercedes main contract starting 2027 (pos 2)
+[o (says car 2, not sure if it isn't possible to display)] Hamilton has a future Ferrari pos=1 staff contract from 2025 (TP slot)
+# NOTE: "car 2" display is expected pre-StaffType-flip. Will resolve when
+# you run post_2024_patch.py at end of 2024.
+[x] Verstappen contract end 2024 (free agent at season's end)
+[x] Russell contract end 2024 (free agent at season's end)
+[x] Norris contract end 2025 (free agent in 2026)
+
+# v5 NEW — Ferrari TP handover
+[ ] (v5 NEW) Diego Ioverno (current Ferrari TP) contract ends 2024 (was 2025)
+
+------------------------------------------------------------------------------
+8. MONEY & BOARD (Finance / Board pages)
+------------------------------------------------------------------------------
+[?] Ferrari balance bumped (+$30M vs vanilla)
+[?] Mercedes balance bumped (+$20M)
+[?] Williams balance bumped (+$10M)
+[?] Red Bull balance reduced (~10% smaller than vanilla)
+[?] Ferrari season objective: WCC (1st)
+[?] Mercedes season objective: WCC (1st) — board pressure mode
+[?] Williams season objective: 4th — believer bet
+
+------------------------------------------------------------------------------
+9. MENTALITY (Driver Profile / Mood)
+------------------------------------------------------------------------------
+[x] Hamilton starts Positive/Happy (farewell tour content)
+[x] Verstappen starts Negative/Frustrated
+[x] Pérez starts around Neutral/Defensive
+[x] Antonelli starts Positive/Eager (unchanged)
+
+------------------------------------------------------------------------------
+10. ACTION CHECKS (after a few race weekends)
+------------------------------------------------------------------------------
+[x] Ferrari winning or podiuming consistently
+[ ] (v5 FIX: Williams designs ×3 — should be top-6 by Spain/Monaco) Williams competitive (top 6 at multiple races, especially cornering tracks)
+[ ] (v5 FIX: RB nerfed harder + pit crew P6) Red Bull struggling (mid-pack qualifying)
+[xo] Verstappen overtaking aggressively / collecting penalties from clashes
+[?] Pérez-Verstappen radio tension or rivalry events
+[x] Hamilton fighting for WDC alongside Leclerc
+
+# v5 NEW — Red Bull mechanical issues
+[ ] (v5 NEW) Red Bull pit stops visibly slower than top teams
+[ ] (v5 NEW) Red Bull NOT receiving new part upgrades through 2024 (no NewDesignsThisSeason)
+[ ] (v5 NEW) Williams receiving upgrades more frequently than rivals
+
+------------------------------------------------------------------------------
+11. END-OF-SEASON CHECKS (after 2024 season ends)
+------------------------------------------------------------------------------
+[ ] 2024 WDC winner is Hamilton (the scripted intent)
+[ ] Leclerc 2nd in 2024 standings
+[ ] Hamilton retires at end of 2024 (does not appear in 2025 driver list)
+[ ] Antonelli activated as Ferrari main driver for 2025
+[ ] Ferrari WCC for 2024 (continuing the dynasty into year 6)
+[ ] Verstappen / Russell entered the silly-season market (free agents)
+
+------------------------------------------------------------------------------
+12. POST-2024 ARC CHECKS (test save fast-forward)
+------------------------------------------------------------------------------
+[ ] 2025: Leclerc wins WDC; Kimi grabs occasional podiums
+[ ] 2025: Williams visibly stronger than 2024 (cornering breakthrough)
+[ ] 2026: Leclerc wins WDC narrowly; Williams nearly snatches it
+[ ] 2026: Kimi a regular race winner
+[ ] 2027: Kimi wins WDC at Monza finale (first Italian Ferrari champ since
+        Ascari 1953) — IF the player's team isn't winning
+[ ] 2028+: Three-way fight (Kimi / Williams / player team)
+[ ] Mercedes + Haas have visibly climbed by 2027 (slow-rise wildcards)
+
+------------------------------------------------------------------------------
+13. EASTER EGG — 2029 FERRARI CENTENARY
+------------------------------------------------------------------------------
+[ ] At end of 2028, ran anniversary_2029.py against the save
+[ ] Ferrari livery shows the lighter centenary red (#E94560) for 2029
+[ ] At end of 2029, ran anniversary_2029.py --restore
+[ ] Ferrari back to classic red for 2030+
+
+------------------------------------------------------------------------------
+KNOWN-MANUAL ITEMS (these aren't bugs — they need a small in-game touch)
+------------------------------------------------------------------------------
+[ ] Hamilton's Team Principal role activated in 2025 (run post_2024_patch.py
+    on your end-of-2024 save — flips Staff_GameData.StaffType 0→4)
+[ ] Vettel hired by Ferrari as Race Engineer (he's a free agent post-mod)
+
+------------------------------------------------------------------------------
+NOTES (write things here as you find them — bugs, tunings, surprises)
+------------------------------------------------------------------------------
+Ferrari said to have been winning since 2019 but the race historical winners aren't updated to show that, maybe think of some fun past seasons to apply to the history (if possible) please give me some choices tho before you implement. Maybe nerf redbull pitstops? If they had less budget then they wouldn't be having the best mechanics right?  Add history, aka past seasons results. Max consistently beating charles but not hamilton?
+
+[v5 ADDED] Per-season history: Staff_Driver_RaceRecordPerSeason now has
+  alt-history rows for 2019-2023 (Hamilton career rewritten to Ferrari
+  from 2021, Vettel WDC 2019, Leclerc WDC 2020-23).
+[v5 ADDED] Red Bull car nerfed harder: expertise cap dropped 500→350,
+  NewDesignsThisSeason zeroed across all parts (sponsor flight =
+  no upgrades all year).
+[v5 ADDED] Red Bull pit crew dropped to P6 in Races_PitCrewStandings
+  (modest nerf — slower stops but not catastrophic).
+[v5 ADDED] Williams design rollout: NewDesignsThisSeason bumped to 3
+  for all parts — they upgrade faster than rivals, catching up
+  mid-season instead of being stuck at the back.
+
+
+==============================================================================
